@@ -11,6 +11,7 @@ class Course extends Model
         'description',
         'price',
         'duration',
+        'user_id',
     ];
 
     protected function casts(): array
@@ -19,5 +20,10 @@ class Course extends Model
             'price' => 'decimal:2',
             'duration' => 'integer',
         ];
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
     }
 }

@@ -1,29 +1,45 @@
 <?php
+
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\StudentController;
 use Illuminate\Support\Facades\Route;
 
+// Home route
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Contact routes
-Route::get('/contacts', [ContactController::class, 'index'])->name('contacts.index');
+// Contact routes (preserved)
+Route::resource('contacts', ContactController::class);
 
-Route::get('/contacts/create', [ContactController::class, 'create'])->name('contacts.create');
+// Guest routes - Login and Registration
+Route::middleware('guest')->group(function () {
 
-Route::post('/contacts', [ContactController::class, 'store'])->name('contacts.store');
+    Route::get('/login', [AuthController::class, 'showLogin'])
+        ->name('login');
 
-Route::get('/contacts/{contact}', [ContactController::class, 'show'])->name('contacts.show');
+    Route::post('/login', [AuthController::class, 'login']);
 
-Route::get('/contacts/{contact}/edit', [ContactController::class, 'edit'])->name('contacts.edit');
+    Route::get('/register', [AuthController::class, 'showRegister'])
+        ->name('register');
 
-Route::put('/contacts/{contact}', [ContactController::class, 'update'])->name('contacts.update');
+    Route::post('/register', [AuthController::class, 'register']);
 
-Route::delete('/contacts/{contact}', [ContactController::class, 'destroy'])->name('contacts.destroy');
+});
 
-// Student routes
-Route::resource('students', StudentController::class);
-// Course routes
-Route::resource('courses', CourseController::class);
+// Authenticated routes
+Route::middleware('auth')->group(function () {
+
+    // Logout
+    Route::post('/logout', [AuthController::class, 'logout'])
+        ->name('logout');
+
+    // Student routes
+    Route::resource('students', StudentController::class);
+
+    // Course routes
+    Route::resource('courses', CourseController::class);
+
+});
